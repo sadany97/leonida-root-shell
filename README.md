@@ -22,3 +22,5 @@ Abre la URL en Safari → Compartir → Añadir a pantalla de inicio. La primera
 
 
 Deployment is configured through GitHub Actions. The app assets are stored at the repository root.
+
+GitHub Pages source selected: GitHub Actions.
