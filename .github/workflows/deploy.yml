@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - 'LEONIDA_ROOT_SHELL_v4.1_PWA.zip'
-      - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
 permissions:
@@ -24,6 +23,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
       - name: Checkout
         uses: actions/checkout@v4
       - name: Prepare site
