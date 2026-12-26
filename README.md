@@ -19,3 +19,6 @@ Abre la URL en Safari → Compartir → Añadir a pantalla de inicio. La primera
 - `sw.js` precarga el shell local y aplica caché de recursos solicitados, incluidos recursos externos cuando el navegador permite almacenarlos.
 - La interfaz existente carga Tailwind y fuentes desde CDN. Esos recursos se guardan en caché después de cargarse correctamente al menos una vez; para una experiencia offline totalmente independiente de terceros, conviene compilar/vendorizar Tailwind y las fuentes en una siguiente iteración.
 - El Service Worker requiere HTTPS o localhost. Abrir `index.html` directamente como archivo no activa PWA.
+
+
+Deployment is configured through GitHub Actions. The app assets are stored at the repository root.
