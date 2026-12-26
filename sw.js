@@ -1,9 +1,9 @@
 /* LEONIDA ROOT SHELL — offline app shell */
 const CACHE_PREFIX = 'leonida-root-shell-';
-const CACHE_VERSION = 'v4.1.0';
+const CACHE_VERSION = 'v4.2.0';
 const SHELL_CACHE = CACHE_PREFIX + CACHE_VERSION;
 const RUNTIME_CACHE = CACHE_PREFIX + 'runtime-' + CACHE_VERSION;
-const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './maskable-512.png', './apple-touch-icon.png'];
+const APP_SHELL = ['./', './index.html', './leonida-v42.js', './supabase-config.js', './manifest.json', './icon-192.png', './icon-512.png', './maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
