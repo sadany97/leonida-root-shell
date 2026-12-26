@@ -24,3 +24,12 @@ Abre la URL en Safari → Compartir → Añadir a pantalla de inicio. La primera
 Deployment is configured through GitHub Actions. The app assets are stored at the repository root.
 
 GitHub Pages source selected: GitHub Actions.
+
+
+## LEONIDA v4.2 — cuenta y catálogo
+
+- El catálogo distingue GTA V y GTA VI. Las combinaciones incluidas están clasificadas como GTA V / PS5 / Historia; GTA VI queda vacío hasta disponer de códigos confirmados.
+- La cuenta LEONIDA usa Supabase Auth por enlace de correo y una tabla leonida_user_data protegida con Row Level Security (RLS). La sincronización requiere configurar supabase-config.js con la URL y la clave pública anon del proyecto.
+- Ejecuta supabase-schema.sql en el SQL Editor de Supabase. No uses la clave service_role en una aplicación web.
+- La vinculación Rockstar/PSN abre el sitio oficial: https://www.rockstargames.com/account/connections. LEONIDA no recibe contraseñas ni manipula la consola.
+- Sin Supabase configurado, la aplicación continúa funcionando localmente y la sincronización queda desactivada.
