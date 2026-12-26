@@ -3,8 +3,6 @@ name: Deploy LEONIDA ROOT SHELL to GitHub Pages
 on:
   push:
     branches: [main]
-    paths:
-      - 'LEONIDA_ROOT_SHELL_v4.1_PWA.zip'
   workflow_dispatch:
 
 permissions:
@@ -28,12 +26,7 @@ jobs:
       - name: Prepare site
         run: |
           mkdir -p public
-          unzip -o LEONIDA_ROOT_SHELL_v4.1_PWA.zip -d extracted
-          if [ -d extracted/leonida-root-shell ]; then
-            cp -R extracted/leonida-root-shell/. public/
-          else
-            cp -R extracted/. public/
-          fi
+          cp -R index.html manifest.json sw.js README.md apple-touch-icon.png icon-192.png icon-512.png maskable-512.png public/
           touch public/.nojekyll
       - name: Configure Pages
         uses: actions/configure-pages@v5
