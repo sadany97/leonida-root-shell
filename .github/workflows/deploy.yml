@@ -1,0 +1,47 @@
+name: Deploy LEONIDA ROOT SHELL to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'LEONIDA_ROOT_SHELL_v4.1_PWA.zip'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Prepare site
+        run: |
+          mkdir -p public
+          unzip -o LEONIDA_ROOT_SHELL_v4.1_PWA.zip -d extracted
+          if [ -d extracted/leonida-root-shell ]; then
+            cp -R extracted/leonida-root-shell/. public/
+          else
+            cp -R extracted/. public/
+          fi
+          touch public/.nojekyll
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
