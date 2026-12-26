@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "LEONIDA // ROOT SHELL",
+  "name": "LEONIDA // ROOT SHELL v4.2",
   "short_name": "LEONIDA",
-  "description": "Compañero local de Leonida: terminal, trucos de referencia, radar, loadouts y progreso.",
+  "description": "Compañero de Leonida: catálogo de trucos, cuenta sincronizable, radar, loadouts y progreso.",
   "lang": "es-MX",
   "start_url": "./",
   "scope": "./",
