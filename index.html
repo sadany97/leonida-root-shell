@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Viewport optimizado para iPhone/iPad con soporte para notch -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>LEONIDA // ROOT SHELL v4.1 PWA</title>
+  <!-- Metadatos PWA para Safari iOS ("Agregar a inicio") -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LEONIDA v4" />
+  <meta name="theme-color" content="#05080f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="application-name" content="LEONIDA ROOT SHELL" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografías JetBrains Mono e Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            bgBase: '#05080f',
+            bgPanel: '#0a101d',
+            bgCard: '#0e1628',
+            neonGreen: '#00ff88',
+            neonCyan: '#00d2ff',
+            neonPink: '#ff2e88',
+            neonAmber: '#fbbf24'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-base: #05080f;
+      --neon-green: #00ff88;
+      --neon-cyan: #00d2ff;
+      --neon-pink: #ff2e88;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    /* Fondo cyberpunk con cuadrícula */
+    .cyber-grid {
+      background-image:
+        linear-gradient(rgba(0, 210, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 210, 255, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Líneas de escaneo CRT sutiles */
+    .scanlines::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.09),
+        rgba(0, 0, 0, 0.09) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      z-index: 40;
+      opacity: 0.4;
+    }
+
+    /* Efecto glitch sutil en el título */
+    @keyframes glitchText {
+      0%, 92%, 100% { text-shadow: none; transform: translate(0); }
+      93% { text-shadow: -1.5px 0 #ff2e88, 1.5px 0 #00d2ff; transform: translate(-1px, 0); }
+      95% { text-shadow: 1.5px 0 #ff2e88, -1.5px 0 #00ff88; transform: translate(1px, 0); }
+      97% { text-shadow: none; transform: translate(0); }
+    }
+    .glitch-title {
+      animation: glitchText 6s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .cursor-blink { animation: blink 1s step-end infinite; }
+
+    @keyframes radarSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .radar-sweep { animation: radarSpin 4.5s linear infinite; }
+
+    .glow-green { box-shadow: 0 0 14px rgba(0, 255, 136, 0.16); }
+    .glow-cyan { box-shadow: 0 0 14px rgba(0, 210, 255, 0.18); }
+    .glow-pink { box-shadow: 0 0 14px rgba(255, 46, 136, 0.22); }
+
+    .pt-safe { padding-top: max(var(--safe-top), 0.65rem); }
+    .pb-safe { padding-bottom: max(var(--safe-bottom), 0.55rem); }
+    .pb-nav-space { padding-bottom: calc(5.8rem + var(--safe-bottom)); }
+
+    /* Scrollbars discretos */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: #05080f; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+
+    /* Chips de comandos */
+    .cmd-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 210, 255, 0.35);
+      background: rgba(0, 210, 255, 0.08);
+      color: #00d2ff;
+      font-weight: 600;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .cmd-chip:active { transform: scale(0.94); }
+
+    /* Botones de navegación inferior */
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 10px;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #64748b;
+      transition: all 0.16s ease;
+    }
+    .nav-btn.active-tab {
+      color: #00ff88;
+      background: rgba(0, 255, 136, 0.09);
+    }
+
+    /* Botón de mando PS5 visual */
+    .ps-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      border-radius: 7px;
+      background: #060b14;
+      border: 1px solid #334155;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 2px 0 #020617;
+    }
+  </style>
+</head>
+<body class="cyber-grid scanlines antialiased selection:bg-neonPink/40 selection:text-white">
+
+  <div id="app" class="min-h-dvh flex flex-col max-w-5xl mx-auto">
+
+    <!-- ==================== HEADER SUPERIOR ==================== -->
+    <header class="sticky top-0 z-30 bg-[#05080f]/92 backdrop-blur-md border-b border-neonCyan/20 px-4 pt-safe pb-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="relative w-8 h-8 rounded-lg bg-neonGreen/10 border border-neonGreen/40 flex items-center justify-center shrink-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-neonGreen animate-pulse"></span>
+            <span class="absolute -bottom-1 -right-1 w-2.5 h-2.5 rounded-full bg-neonPink border border-[#05080f]"></span>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-mono-tech glitch-title text-sm sm:text-base font-bold tracking-wider text-white truncate">
+              LEONIDA <span class="text-neonCyan">//</span> <span class="text-neonGreen">ROOT SHELL</span>
+              <span class="text-neonPink text-xs ml-1">v4.1 PWA</span>
+            </h1>
+            <p class="font-mono-tech text-[10px] text-slate-400 truncate">
+              MODO LOCAL &bull; SIN LOGIN &bull; PS5 COMPANION
+            </p>
+          </div>
+        </div>
+
+        <!-- Controles rápidos: WakeLock y Audio -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-wakelock" type="button" onclick="toggleWakeLock()"
+            class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-700 bg-bgPanel text-slate-300 hover:border-neonCyan transition"
+            title="Mantener pantalla activa">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"></path>
+            </svg>
+            <span class="hidden sm:inline" id="wakelock-label">Activa</span>
+          </button>
+
+          <button id="btn-sound" type="button" onclick="toggleSound()"
+            class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-neonGreen/40 bg-neonGreen/10 text-neonGreen transition"
+            title="Activar / mutear sonido">
+            <svg id="icon-sound-on" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="icon-sound-off" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de progreso global -->
+      <div class="mt-2 flex items-center gap-2.5 text-[10px] font-mono-tech">
+        <span class="text-slate-400 shrink-0">100%</span>
+        <div class="flex-1 bg-slate-900 border border-slate-800 rounded-full h-2 overflow-hidden">
+          <div id="global-progress-bar" class="h-full bg-gradient-to-r from-neonGreen via-neonCyan to-neonPink transition-all duration-500" style="width:0%"></div>
+        </div>
+        <span id="global-progress-text" class="text-neonGreen font-bold shrink-0">0%</span>
+      </div>
+    </header>
+
+    <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+    <main class="flex-1 px-3 sm:px-5 pt-3.5 pb-nav-space space-y-4">
+
+      <!-- 1. PESTAÑA: TERMINAL -->
+      <section id="tab-terminal" class="tab-panel space-y-3">
+        <div class="rounded-2xl border border-neonGreen/30 bg-[#070c16]/95 overflow-hidden glow-green">
+          <div class="flex items-center justify-between px-3.5 py-2 bg-[#0b1322] border-b border-slate-800 font-mono-tech text-[11px]">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-neonPink"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-neonGreen"></span>
+              <span class="ml-2 text-slate-300 font-semibold">leonida@root:~$</span>
+            </div>
+            <span id="terminal-clock" class="text-neonCyan/80">--:--:--</span>
+          </div>
+
+          <div id="terminal-output" class="font-mono-tech p-3.5 h-[44dvh] sm:h-[50dvh] overflow-y-auto space-y-1.5 text-[11.5px] sm:text-xs leading-relaxed"></div>
+
+          <form id="terminal-form" class="flex items-center gap-2 px-3 py-2.5 bg-[#0a111f] border-t border-slate-800 font-mono-tech">
+            <span class="text-neonGreen font-bold text-xs shrink-0">$</span>
+            <input id="terminal-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+              placeholder="Escribe un comando (help, armas, scan...)"
+              class="flex-1 min-w-0 bg-transparent text-white placeholder-slate-500 text-xs focus:outline-none" />
+            <button type="submit"
+              class="px-3 py-1.5 rounded-lg bg-neonGreen/15 border border-neonGreen/50 text-neonGreen text-xs font-bold active:scale-95 transition shrink-0">
+              RUN
+            </button>
+          </form>
+        </div>
+
+        <!-- Comandos rápidos -->
+        <div class="space-y-1.5">
+          <p class="font-mono-tech text-[10px] text-slate-400 px-1">COMANDOS RÁPIDOS (TOCA PARA EJECUTAR)</p>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="runQuickCmd('help')" class="cmd-chip">help</button>
+            <button onclick="runQuickCmd('armas')" class="cmd-chip border-neonPink/40 text-neonPink bg-neonPink/10">armas</button>
+            <button onclick="runQuickCmd('vida')" class="cmd-chip border-neonGreen/40 text-neonGreen bg-neonGreen/10">vida</button>
+            <button onclick="runQuickCmd('autos')" class="cmd-chip">autos</button>
+            <button onclick="runQuickCmd('policia')" class="cmd-chip">policia</button>
+            <button onclick="runQuickCmd('clima')" class="cmd-chip">clima</button>
+            <button onclick="runQuickCmd('misiones')" class="cmd-chip">misiones</button>
+            <button onclick="runQuickCmd('coleccionables')" class="cmd-chip">coleccionables</button>
+            <button onclick="runQuickCmd('scan')" class="cmd-chip">scan</button>
+            <button onclick="runQuickCmd('loadout')" class="cmd-chip">loadout</button>
+            <button onclick="runQuickCmd('status')" class="cmd-chip">status</button>
+            <button onclick="runQuickCmd('all')" class="cmd-chip border-amber-400/40 text-amber-300 bg-amber-400/10">all</button>
+            <button onclick="runQuickCmd('clear')" class="cmd-chip border-slate-700 text-slate-400 bg-slate-900">clear</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PESTAÑA: TRUCOS & CÓDIGOS -->
+      <section id="tab-trucos" class="tab-panel hidden space-y-3.5">
+        <div class="rounded-xl border border-neonPink/30 bg-neonPink/5 px-3.5 py-2.5 text-[11px] text-slate-300 flex items-start gap-2">
+          <span class="font-mono-tech text-neonPink font-bold shrink-0">[!]</span>
+          <p>
+            Biblioteca visual de combinaciones estilo <strong class="text-white">PS5</strong> (referencias clásicas de la saga GTA). Sirve como guía rápida y registro local; no modifica partidas ni cuentas en línea.
+          </p>
+        </div>
+
+        <!-- Buscador y filtros de trucos -->
+        <div class="space-y-2">
+          <input id="cheat-search" type="text" placeholder="Buscar truco (ej. invencibilidad, helicóptero, armas)..."
+            class="w-full bg-bgPanel border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:border-neonCyan focus:outline-none" />
+          <div id="cheat-categories" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+        </div>
+
+        <!-- Tarjetas de trucos -->
+        <div id="cheats-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+      </section>
+
+      <!-- 3. PESTAÑA: MISIONES & 100% -->
+      <section id="tab-misiones" class="tab-panel hidden space-y-3.5">
+        <!-- Resumen y acciones -->
+        <div class="rounded-2xl border border-neonCyan/30 bg-bgCard p-3.5 glow-cyan space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-mono-tech text-sm font-bold text-white">PROGRESO AL <span class="text-neonGreen">100%</span></h2>
+              <p id="missions-summary" class="text-xs text-slate-400">0 de 0 objetivos completados</p>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="toggleAddMissionForm()"
+                class="px-3 py-1.5 rounded-lg bg-neonCyan/15 border border-neonCyan/50 text-neonCyan text-xs font-bold active:scale-95 transition">
+                + Nota / Nodo
+              </button>
+              <button onclick="openResetModal()"
+                class="px-3 py-1.5 rounded-lg bg-neonPink/15 border border-neonPink/50 text-neonPink text-xs font-bold active:scale-95 transition">
+                Resetear
+              </button>
+            </div>
+          </div>
+
+          <!-- Progreso por categoría -->
+          <div id="category-progress-bars" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <!-- Formulario añadir misión/nota -->
+        <form id="add-mission-form" class="hidden rounded-xl border border-neonGreen/30 bg-bgPanel p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono-tech text-xs font-bold text-neonGreen">NUEVA NOTA / OBJETIVO</span>
+            <button type="button" onclick="toggleAddMissionForm()" class="text-xs text-slate-400">Cerrar</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="mission-title-input" type="text" required placeholder="Nombre de misión o coleccionable"
+              class="sm:col-span-2 bg-[#05080f] border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-neonGreen focus:outline-none" />
+            <select id="mission-cat-input"
+              class="bg-[#05080f] border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:border-neonGreen focus:outline-none">
+              <option value="Historia Principal">Historia Principal</option>
+              <option value="Extraños y Locos">Extraños y Locos</option>
+              <option value="Coleccionables">Coleccionables</option>
+              <option value="Actividades Secundarias">Actividades Secundarias</option>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <input id="mission-note-input" type="text" placeholder="Ubicación o nota opcional"
+              class="flex-1 bg-[#05080f] border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-neonGreen focus:outline-none" />
+            <button type="submit" class="px-4 py-2 rounded-lg bg-neonGreen text-[#05080f] text-xs font-bold">GUARDAR</button>
+          </div>
+        </form>
+
+        <!-- Filtros de misiones -->
+        <div id="mission-filters" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+
+        <!-- Lista de misiones -->
+        <div id="missions-list" class="space-y-2"></div>
+      </section>
+
+      <!-- 4. PESTAÑA: RADAR & MAPA SVG -->
+      <section id="tab-radar" class="tab-panel hidden space-y-3.5">
+        <div class="rounded-2xl border border-neonGreen/30 bg-bgCard p-3.5 space-y-3 glow-green">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-mono-tech text-sm font-bold text-white">RADAR DE <span class="text-neonCyan">LEONIDA</span></h2>
+              <p class="text-[11px] text-slate-400">Toca cualquier nodo en el mapa para inspeccionarlo</p>
+            </div>
+            <span id="radar-stats" class="font-mono-tech text-xs px-2.5 py-1 rounded-lg bg-neonGreen/10 border border-neonGreen/40 text-neonGreen">0/0</span>
+          </div>
+
+          <!-- Filtros de tipo de nodo -->
+          <div id="radar-filters" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+
+          <!-- Mapa SVG interactivo estilizado de Leonida -->
+          <div class="relative w-full aspect-[4/3] sm:aspect-[16/10] rounded-xl border border-neonCyan/30 bg-[#040914] overflow-hidden">
+            <svg id="leonida-map-svg" viewBox="0 0 800 500" class="w-full h-full select-none">
+              <defs>
+                <pattern id="gridPat" width="40" height="40" patternUnits="userSpaceOnUse">
+                  <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(0,210,255,0.08)" stroke-width="1"/>
+                </pattern>
+                <radialGradient id="radarGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="rgba(0,255,136,0.14)" />
+                  <stop offset="100%" stop-color="rgba(0,255,136,0)" />
+                </radialGradient>
+              </defs>
+
+              <!-- Cuadrícula de fondo -->
+              <rect width="800" height="500" fill="url(#gridPat)" />
+              <circle cx="400" cy="250" r="210" fill="url(#radarGrad)" stroke="rgba(0,255,136,0.16)" stroke-dasharray="6 6" />
+              <circle cx="400" cy="250" r="120" fill="none" stroke="rgba(0,210,255,0.16)" stroke-dasharray="4 6" />
+
+              <!-- Contorno estilizado de la región de Leonida -->
+              <path d="M 110 150 L 210 95 L 350 75 L 520 90 L 660 140 L 690 250 L 650 355 L 560 410 L 420 430 L 310 390 L 220 350 L 130 290 L 95 215 Z"
+                fill="rgba(14,22,40,0.9)" stroke="#00d2ff" stroke-width="2" stroke-opacity="0.55" />
+
+              <!-- Islas Leonida Keys -->
+              <path d="M 270 435 Q 340 465 430 458 Q 490 452 535 432"
+                fill="none" stroke="#00ff88" stroke-width="10" stroke-linecap="round" stroke-opacity="0.22" />
+
+              <!-- Etiquetas de regiones -->
+              <text x="580" y="210" fill="#00d2ff" font-family="JetBrains Mono" font-size="14" font-weight="700" opacity="0.85">VICE CITY</text>
+              <text x="410" y="458" fill="#00ff88" font-family="JetBrains Mono" font-size="12" font-weight="700" opacity="0.85">LEONIDA KEYS</text>
+              <text x="275" y="295" fill="#94a3b8" font-family="JetBrains Mono" font-size="12" font-weight="600" opacity="0.8">GRASSRIVERS</text>
+              <text x="150" y="230" fill="#ff2e88" font-family="JetBrains Mono" font-size="12" font-weight="700" opacity="0.85">PORT GELLHORN</text>
+              <text x="365" y="165" fill="#fbbf24" font-family="JetBrains Mono" font-size="12" font-weight="700" opacity="0.85">AMBROSIA</text>
+              <text x="240" y="120" fill="#cbd5e1" font-family="JetBrains Mono" font-size="11" font-weight="600" opacity="0.8">MOUNT KALAGA</text>
+
+              <!-- Capa dinámica de nodos -->
+              <g id="radar-nodes-layer"></g>
+            </svg>
+          </div>
+
+          <!-- Panel de inspección del nodo seleccionado -->
+          <div id="radar-inspector" class="rounded-xl border border-slate-800 bg-[#070c16] p-3 text-xs text-slate-300">
+            Selecciona un punto en el mapa para ver detalles y marcarlo como <span class="text-neonGreen font-bold">Completado / Vulnerado</span>.
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. PESTAÑA: LOADOUTS & LOGS -->
+      <section id="tab-loadouts" class="tab-panel hidden space-y-4">
+        <!-- Cronómetro de sesión -->
+        <div class="rounded-2xl border border-slate-800 bg-bgCard p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="font-mono-tech text-[10px] text-slate-400 uppercase tracking-wider">Cronómetro de sesión</p>
+            <p id="timer-display" class="font-mono-tech text-2xl font-bold text-neonCyan tracking-widest mt-0.5">00:00:00</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-timer-toggle" onclick="toggleTimer()"
+              class="px-3.5 py-2 rounded-lg bg-neonCyan/15 border border-neonCyan/50 text-neonCyan text-xs font-bold active:scale-95 transition">
+              INICIAR
+            </button>
+            <button onclick="resetTimer()"
+              class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold active:scale-95 transition">
+              RESET
+            </button>
+          </div>
+        </div>
+
+        <!-- Perfiles tácticos (Loadouts) -->
+        <div class="space-y-2">
+          <h2 class="font-mono-tech text-xs font-bold text-slate-300 px-1">PERFILES TÁCTICOS DE SESIÓN</h2>
+          <div id="loadouts-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Registro de actividad (Logs) -->
+        <div class="rounded-2xl border border-slate-800 bg-bgCard overflow-hidden">
+          <div class="px-3.5 py-2.5 border-b border-slate-800 flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-mono-tech text-xs font-bold text-white">REGISTRO DE ACTIVIDAD <span class="text-neonPink">// LOGS</span></h3>
+              <p id="logs-count" class="text-[10px] text-slate-400">0 eventos</p>
+            </div>
+            <button onclick="exportDataJSON()"
+              class="px-2.5 py-1.5 rounded-lg bg-neonGreen/15 border border-neonGreen/40 text-neonGreen text-[11px] font-bold">
+              Exportar JSON
+            </button>
+          </div>
+          <div id="logs-list" class="max-h-64 overflow-y-auto divide-y divide-slate-800/80 font-mono-tech text-[11px]"></div>
+        </div>
+      </section>
+
+      <!-- Nota honesta de pie de página -->
+      <footer class="pt-2 pb-1 text-center text-[10px] text-slate-500 leading-relaxed px-2">
+        LEONIDA // ROOT SHELL v4.1 PWA es una herramienta comunitaria 100% local. No se conecta a cuentas de PlayStation Network ni Rockstar Games, ni modifica archivos de consola.
+      </footer>
+    </main>
+
+    <!-- ==================== NAVEGACIÓN INFERIOR FIJA ==================== -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-[#05080f]/95 backdrop-blur-lg border-t border-slate-800 pb-safe">
+      <div class="max-w-5xl mx-auto grid grid-cols-5 gap-1 px-1.5 pt-1.5">
+        <button data-tab="terminal" onclick="switchTab('terminal')" class="nav-btn active-tab">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg>
+          <span>TERMINAL</span>
+        </button>
+
+        <button data-tab="trucos" onclick="switchTab('trucos')" class="nav-btn">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+            <line x1="6" y1="12" x2="10" y2="12"></line>
+            <line x1="8" y1="10" x2="8" y2="14"></line>
+            <circle cx="16" cy="10.5" r="0.8" fill="currentColor"></circle>
+            <circle cx="18" cy="12.5" r="0.8" fill="currentColor"></circle>
+          </svg>
+          <span>TRUCOS</span>
+        </button>
+
+        <button data-tab="misiones" onclick="switchTab('misiones')" class="nav-btn">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 11 12 14 22 4"></polyline>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+          <span>100%</span>
+        </button>
+
+        <button data-tab="radar" onclick="switchTab('radar')" class="nav-btn">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="4"></circle>
+            <line x1="12" y1="3" x2="12" y2="7"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          <span>RADAR</span>
+        </button>
+
+        <button data-tab="loadouts" onclick="switchTab('loadouts')" class="nav-btn">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+          <span>LOADOUTS</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN (sin alert/confirm) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-2xl border border-neonPink/50 bg-[#0a101d] p-5 space-y-4 glow-pink">
+      <h3 class="font-mono-tech text-sm font-bold text-neonPink">CONFIRMAR REINICIO DE PROGRESO</h3>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Se borrarán las misiones marcadas, nodos del radar y registros locales de este dispositivo.
+      </p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeResetModal()" class="px-3.5 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold">Cancelar</button>
+        <button onclick="confirmResetData()" class="px-3.5 py-2 rounded-lg bg-neonPink text-white text-xs font-bold">Sí, resetear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-xl border border-neonGreen/50 bg-[#07111e]/95 text-neonGreen font-mono-tech text-xs font-semibold shadow-lg"></div>
+
+  <script>
+    /* ============================================================
+       LEONIDA // ROOT SHELL v4.1 PWA — Datos y lógica 100% local
+       ============================================================ */
+    const STORAGE_KEY = 'leonida_root_shell_v4';
+
+    // Biblioteca completa de trucos (combinaciones PS5 de referencia)
+    const CHEAT_CATEGORIES = ['Todos', 'Armas & Munición', 'Vida & Estado', 'Autos & Aéreos', 'Policía & Búsqueda', 'Clima & Mundo'];
+
+    const CHEATS = [
+      // Armas & Munición
+      { id: 'w1', name: 'Armas completas y munición', cat: 'Armas & Munición', combo: ['△', 'R2', '←', 'L1', '✕', '→', '△', '↓', '□', 'L1', 'L1', 'L1'] },
+      { id: 'w2', name: 'Munición explosiva', cat: 'Armas & Munición', combo: ['→', '□', '✕', '←', 'R1', 'R2', '←', '→', '→', 'L1', 'L1', 'L1'] },
+      { id: 'w3', name: 'Balas incendiarias', cat: 'Armas & Munición', combo: ['L1', 'R1', '□', 'R1', '←', 'R2', 'R1', '←', '□', '→', 'L1', 'L1'] },
+      { id: 'w4', name: 'Golpes explosivos cuerpo a cuerpo', cat: 'Armas & Munición', combo: ['→', '←', '✕', '△', 'R1', '○', '○', '○', 'L2'] },
+      { id: 'w5', name: 'Recarga rápida de habilidad', cat: 'Armas & Munición', combo: ['✕', '✕', '□', 'R1', 'L1', '✕', '→', '←', '✕'] },
+
+      // Vida & Estado
+      { id: 'v1', name: 'Invencibilidad (5 min)', cat: 'Vida & Estado', combo: ['→', '✕', '→', '←', '→', 'R1', '→', '←', '✕', '△'] },
+      { id: 'v2', name: 'Salud y blindaje al máximo', cat: 'Vida & Estado', combo: ['○', 'L1', '△', 'R2', '✕', '□', '○', '→', '□', 'L1', 'L1', 'L1'] },
+      { id: 'v3', name: 'Cámara lenta (3 niveles)', cat: 'Vida & Estado', combo: ['△', '←', '→', '→', '□', 'R2', 'R1'] },
+      { id: 'v4', name: 'Súper salto', cat: 'Vida & Estado', combo: ['←', '←', '△', '△', '→', '→', '←', '→', '□', 'R1', 'R2'] },
+      { id: 'v5', name: 'Gravedad lunar', cat: 'Vida & Estado', combo: ['←', '←', 'L1', 'R1', 'L1', '→', '←', 'L1', '←'] },
+      { id: 'v6', name: 'Correr más rápido', cat: 'Vida & Estado', combo: ['△', '←', '→', '→', 'L2', 'L1', '□'] },
+      { id: 'v7', name: 'Nadar más rápido', cat: 'Vida & Estado', combo: ['←', '←', 'L1', '→', '→', 'R2', '←', 'L2', '→'] },
+      { id: 'v8', name: 'Modo borracho', cat: 'Vida & Estado', combo: ['△', '→', '→', '←', '→', '□', '○', '←'] },
+      { id: 'v9', name: 'Caída libre (Skyfall)', cat: 'Vida & Estado', combo: ['L1', 'L2', 'R1', 'R2', '←', '→', '←', '→', 'L1', 'L2', 'R1', 'R2', '←', '→', '←', '→'] },
+
+      // Autos & Aéreos
+      { id: 'a1', name: 'Deportivo Comet', cat: 'Autos & Aéreos', combo: ['R1', '○', 'R2', '→', 'L1', 'L2', '✕', '✕', '□', 'R1'] },
+      { id: 'a2', name: 'Deportivo Rapid GT', cat: 'Autos & Aéreos', combo: ['R2', 'L1', '○', '→', 'L1', 'R1', '→', '←', '○', 'R2'] },
+      { id: 'a3', name: 'Helicóptero Buzzard', cat: 'Autos & Aéreos', combo: ['○', '○', 'L1', '○', '○', '○', 'L1', 'L2', 'R1', '△', '○', '△'] },
+      { id: 'a4', name: 'Moto de cross Sanchez', cat: 'Autos & Aéreos', combo: ['○', '✕', 'L1', '○', '○', 'L1', '○', 'R1', 'R2', 'L2', 'L1', 'L1'] },
+      { id: 'a5', name: 'Moto deportiva PCJ-600', cat: 'Autos & Aéreos', combo: ['R1', '→', '←', '→', 'R2', '←', '→', '□', '→', 'L2', 'L1', 'L1'] },
+      { id: 'a6', name: 'Avión acrobático', cat: 'Autos & Aéreos', combo: ['○', '→', 'L1', 'L2', '←', 'R1', 'L1', 'L1', '←', '←', '✕', '△'] },
+      { id: 'a7', name: 'Paracaídas', cat: 'Autos & Aéreos', combo: ['←', '→', 'L1', 'L2', 'R1', 'R2', 'R2', '←', '←', '→', 'L1'] },
+      { id: 'a8', name: 'Llantas resbaladizas (Drift)', cat: 'Autos & Aéreos', combo: ['△', 'R1', 'R1', '←', 'R1', 'L1', 'R2', 'L1'] },
+      { id: 'a9', name: 'Limusina', cat: 'Autos & Aéreos', combo: ['R2', '→', 'L2', '←', '←', 'R1', 'L1', '○', '→'] },
+      { id: 'a10', name: 'Carrito de golf (Caddy)', cat: 'Autos & Aéreos', combo: ['○', 'L1', '←', 'R1', 'L2', '✕', 'R1', 'L1', '○', '✕'] },
+      { id: 'a11', name: 'Bicicleta BMX', cat: 'Autos & Aéreos', combo: ['←', '←', '→', '→', '←', '→', '□', '○', '△', 'R1', 'R2'] },
+
+      // Policía & Búsqueda
+      { id: 'p1', name: 'Subir nivel de búsqueda (+1★)', cat: 'Policía & Búsqueda', combo: ['R1', 'R1', '○', 'R2', '←', '→', '←', '→', '←', '→'] },
+      { id: 'p2', name: 'Bajar nivel de búsqueda (-1★)', cat: 'Policía & Búsqueda', combo: ['R1', 'R1', '○', 'R2', '→', '←', '→', '←', '→', '←'] },
+
+      // Clima & Mundo
+      { id: 'c1', name: 'Cambiar clima', cat: 'Clima & Mundo', combo: ['R2', '✕', 'L1', 'L1', 'L2', 'L2', 'L2', '□'] },
+      { id: 'c2', name: 'Cámara lenta al apuntar', cat: 'Clima & Mundo', combo: ['□', 'L2', 'R1', '△', '←', '□', 'L2', '→', '✕'] },
+      { id: 'c3', name: 'Tráfico agresivo (ref. clásica)', cat: 'Clima & Mundo', combo: ['→', 'R2', '○', 'R1', 'L2', '□', 'R1', 'R2'] }
+    ];
+
+    // Misiones & 100%
+    const MISSION_CATEGORIES = ['Todas', 'Historia Principal', 'Extraños y Locos', 'Coleccionables', 'Actividades Secundarias'];
+    const DEFAULT_MISSIONS = [
+      { id: 'm1', title: 'Acto I: Vice City — Prólogo y refugio', cat: 'Historia Principal', note: 'Inicio de campaña', done: false },
+      { id: 'm2', title: 'Acto II: Grassrivers — Conexiones locales', cat: 'Historia Principal', note: 'Zona pantanosa', done: false },
+      { id: 'm3', title: 'Acto III: Leonida Keys — Ruta costera', cat: 'Historia Principal', note: 'Puentes e islas', done: false },
+      { id: 'm4', title: 'Acto IV: Port Gellhorn — Golpe mayor', cat: 'Historia Principal', note: 'Zona industrial', done: false },
+      { id: 'm5', title: 'Final de Historia Principal', cat: 'Historia Principal', note: 'Cierre de campaña', done: false },
+      { id: 'm6', title: 'Evento aleatorio: Convoy nocturno', cat: 'Extraños y Locos', note: 'Autopista sur', done: false },
+      { id: 'm7', title: 'Extraño en Vice Beach', cat: 'Extraños y Locos', note: 'Paseo marítimo', done: false },
+      { id: 'm8', title: 'Paquetes ocultos (01 - 25)', cat: 'Coleccionables', note: 'Revisión por sectores', done: false },
+      { id: 'm9', title: 'Saltos únicos acrobáticos', cat: 'Coleccionables', note: 'Usar moto rápida', done: false },
+      { id: 'm10', title: 'Grafitis y etiquetas urbanas', cat: 'Coleccionables', note: 'Vice City centro', done: false },
+      { id: 'm11', title: 'Piezas de nave / misterios', cat: 'Coleccionables', note: 'Mount Kalaga y alrededores', done: false },
+      { id: 'm12', title: 'Carreras callejeras nocturnas', cat: 'Actividades Secundarias', note: 'Circuito urbano', done: false },
+      { id: 'm13', title: 'Campos de tiro (medallas)', cat: 'Actividades Secundarias', note: 'Precisión y tiempo', done: false },
+      { id: 'm14', title: 'Atracos menores en tiendas', cat: 'Actividades Secundarias', note: 'Ingreso rápido', done: false },
+      { id: 'm15', title: 'Propiedades adquiridas', cat: 'Actividades Secundarias', note: 'Generación pasiva', done: false }
+    ];
+
+    // Nodos interactivos del Radar SVG
+    const RADAR_TYPES = ['Todos', 'Coleccionables', 'Vehículos raros', 'Armas ocultas', 'Misiones'];
+    const DEFAULT_RADAR_NODES = [
+      { id: 'r1', name: 'Paquete oculto — Muelle Vice', region: 'Vice City', type: 'Coleccionables', x: 615, y: 235, desc: 'Debajo de la pasarela este.', done: false },
+      { id: 'r2', name: 'Deportivo oculto — Garaje', region: 'Vice City', type: 'Vehículos raros', x: 565, y: 175, desc: 'Nivel superior del estacionamiento.', done: false },
+      { id: 'r3', name: 'Misión principal — Contacto', region: 'Leonida Keys', type: 'Misiones', x: 430, y: 445, desc: 'Punto de encuentro junto al faro.', done: false },
+      { id: 'r4', name: 'Aerodeslizador modificado', region: 'Grassrivers', type: 'Vehículos raros', x: 325, y: 315, desc: 'Orilla oeste del pantano.', done: false },
+      { id: 'r5', name: 'Rifle táctico en bodega', region: 'Port Gellhorn', type: 'Armas ocultas', x: 185, y: 255, desc: 'Interior de almacén abandonado.', done: false },
+      { id: 'r6', name: 'Pieza misteriosa #01', region: 'Mount Kalaga', type: 'Coleccionables', x: 265, y: 140, desc: 'Mirador rocoso al norte.', done: false },
+      { id: 'r7', name: 'Escopeta especial — Taller', region: 'Ambrosia', type: 'Armas ocultas', x: 405, y: 185, desc: 'Patio trasero industrial.', done: false },
+      { id: 'r8', name: 'Golpe menor — Estación', region: 'Port Gellhorn', type: 'Misiones', x: 225, y: 195, desc: 'Acceso por callejón lateral.', done: false }
+    ];
+
+    // Perfiles tácticos (Loadouts)
+    const LOADOUTS = [
+      {
+        name: 'Perfil Asalto',
+        color: 'border-neonPink/40',
+        badge: 'bg-neonPink/15 text-neonPink border-neonPink/40',
+        tip: 'Ideal para tiroteos o misiones pesadas.',
+        cheatIds: ['w1', 'w2', 'v2']
+      },
+      {
+        name: 'Perfil Escape',
+        color: 'border-neonCyan/40',
+        badge: 'bg-neonCyan/15 text-neonCyan border-neonCyan/40',
+        tip: 'Reduce búsqueda y gana movilidad rápido.',
+        cheatIds: ['p2', 'v6', 'a1']
+      },
+      {
+        name: 'Perfil Exploración',
+        color: 'border-neonGreen/40',
+        badge: 'bg-neonGreen/15 text-neonGreen border-neonGreen/40',
+        tip: 'Perfecto para buscar coleccionables por aire.',
+        cheatIds: ['a3', 'a7', 'a4']
+      },
+      {
+        name: 'Perfil Caos',
+        color: 'border-amber-400/40',
+        badge: 'bg-amber-400/15 text-amber-300 border-amber-400/40',
+        tip: 'Para experimentar efectos divertidos en sesión.',
+        cheatIds: ['v4', 'v5', 'w4']
+      }
+    ];
+
+    // Estado persistente
+    let state = loadState();
+    let activeCheatCat = 'Todos';
+    let cheatSearch = '';
+    let activeMissionCat = 'Todas';
+    let activeRadarType = 'Todos';
+    let selectedRadarId = null;
+    let soundEnabled = true;
+    let audioCtx = null;
+    let wakeLockSentinel = null;
+    let timerInterval = null;
+    let timerSeconds = 0;
+    let timerRunning = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            missions: Array.isArray(parsed.missions) ? parsed.missions : [...DEFAULT_MISSIONS],
+            radarNodes: Array.isArray(parsed.radarNodes) ? parsed.radarNodes : [...DEFAULT_RADAR_NODES],
+            logs: Array.isArray(parsed.logs) ? parsed.logs : []
+          };
+        }
+      } catch (e) {}
+      return {
+        missions: [...DEFAULT_MISSIONS],
+        radarNodes: [...DEFAULT_RADAR_NODES],
+        logs: [{ time: getTimeStr(), message: 'LEONIDA // ROOT SHELL v4.1 PWA iniciado en modo local.' }]
+      };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function getTimeStr() {
+      return new Date().toTimeString().slice(0, 8);
+    }
+
+    function addLog(message) {
+      state.logs.unshift({ time: getTimeStr(), message });
+      if (state.logs.length > 150) state.logs.pop();
+      saveState();
+      renderLogs();
+    }
+
+    /* ---------- Audio sintetizado (Web Audio API) ---------- */
+    function playBeep(freq = 640, dur = 0.04, type = 'square', vol = 0.025) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !soundEnabled);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', soundEnabled);
+      showToast(soundEnabled ? 'Audio activado' : 'Audio muteado');
+      if (soundEnabled) playBeep(860, 0.05, 'sine', 0.035);
+    }
+
+    /* ---------- Wake Lock ---------- */
+    async function toggleWakeLock() {
+      const btn = document.getElementById('btn-wakelock');
+      if (!('wakeLock' in navigator)) {
+        showToast('Wake Lock no soportado aquí');
+        return;
+      }
+      try {
+        if (wakeLockSentinel) {
+          await wakeLockSentinel.release();
+          wakeLockSentinel = null;
+          btn.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-700 bg-bgPanel text-slate-300 transition';
+          showToast('Pantalla en modo normal');
+        } else {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          btn.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-neonCyan bg-neonCyan/15 text-neonCyan transition';
+          showToast('Pantalla activa habilitada');
+        }
+      } catch (e) {
+        showToast('No se pudo activar Wake Lock');
+      }
+    }
+
+    /* ---------- Navegación ---------- */
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active-tab', b.dataset.tab === tab));
+      playBeep(540, 0.03, 'triangle', 0.02);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2000);
+    }
+
+    /* ---------- Terminal ---------- */
+    const termOut = document.getElementById('terminal-output');
+    function printLine(html, cls = 'text-slate-200') {
+      const div = document.createElement('div');
+      div.className = cls;
+      div.innerHTML = html;
+      termOut.appendChild(div);
+      termOut.scrollTop = termOut.scrollHeight;
+    }
+
+    function runCheatGroup(title, filterCat) {
+      const list = CHEATS.filter(c => c.cat === filterCat);
+      printLine(`<span class="text-neonCyan font-bold">=== ${title} ===</span>`);
+      list.forEach(c => {
+        printLine(`&bull; <span class="text-white">${c.name}</span>: <span class="text-neonGreen">${c.combo.join(' ')}</span>`);
+      });
+    }
+
+    function executeCommand(raw) {
+      const cmd = raw.trim();
+      if (!cmd) return;
+      printLine(`<span class="text-neonGreen font-bold">leonida@root:~$</span> <span class="text-white">${escapeHtml(cmd)}</span>`);
+      addLog(`Comando ejecutado: ${cmd}`);
+      playBeep(620, 0.035, 'square', 0.02);
+
+      const c = cmd.toLowerCase();
+      if (c === 'clear') {
+        termOut.innerHTML = '';
+        printLine('<span class="text-slate-500">// Pantalla limpiada. Escribe "help".</span>');
+      } else if (c === 'help') {
+        printLine('<span class="text-neonCyan font-bold">COMANDOS DISPONIBLES:</span>');
+        printLine('  help | armas | vida | autos | policia | clima');
+        printLine('  misiones | coleccionables | scan | loadout | status | all | clear');
+        printLine('  backup/export | pwa | version');
+      } else if (c === 'armas') {
+        runCheatGroup('ARMAS & MUNICIÓN', 'Armas & Munición');
+      } else if (c === 'vida') {
+        runCheatGroup('VIDA & ESTADO', 'Vida & Estado');
+      } else if (c === 'autos') {
+        runCheatGroup('AUTOS & AÉREOS', 'Autos & Aéreos');
+      } else if (c === 'policia') {
+        runCheatGroup('POLICÍA & BÚSQUEDA', 'Policía & Búsqueda');
+      } else if (c === 'clima') {
+        runCheatGroup('CLIMA & MUNDO', 'Clima & Mundo');
+      } else if (c === 'all') {
+        CHEAT_CATEGORIES.slice(1).forEach(cat => runCheatGroup(cat.toUpperCase(), cat));
+      } else if (c === 'misiones') {
+        const done = state.missions.filter(m => m.done).length;
+        printLine(`<span class="text-neonCyan">Misiones/Objetivos:</span> <b class="text-neonGreen">${done}/${state.missions.length}</b> completados.`);
+      } else if (c === 'coleccionables') {
+        const cols = state.missions.filter(m => m.cat === 'Coleccionables');
+        const done = cols.filter(m => m.done).length;
+        printLine(`<span class="text-neonCyan">Coleccionables:</span> <b class="text-neonGreen">${done}/${cols.length}</b> completados.`);
+      } else if (c === 'scan') {
+        const doneR = state.radarNodes.filter(r => r.done).length;
+        printLine('<span class="text-neonCyan">[SCAN]</span> Escaneando nodos de Leonida...');
+        printLine(`<span class="text-neonGreen">[OK]</span> Radar: ${doneR}/${state.radarNodes.length} nodos vulnerados.`);
+      } else if (c === 'loadout') {
+        printLine('<span class="text-neonCyan font-bold">PERFILES TÁCTICOS:</span> Asalto, Escape, Exploración, Caos (ver pestaña LOADOUTS).');
+      } else if (c === 'status') {
+        const net = navigator.onLine ? 'CONECTADO' : 'OFFLINE';
+        const sw = ('serviceWorker' in navigator) ? 'DISPONIBLE' : 'NO SOPORTADO';
+        printLine(`<span class="text-neonGreen">[STATUS]</span> Modo: 100% LOCAL &bull; Red: ${net} &bull; PWA: ${sw} &bull; Trucos: ${CHEATS.length} &bull; Misiones: ${state.missions.length} &bull; Logs: ${state.logs.length}`);
+      } else if (c === 'backup' || c === 'export') {
+        exportDataJSON();
+        printLine('<span class="text-neonGreen">[OK]</span> Respaldo local JSON generado.');
+      } else if (c === 'pwa') {
+        printLine('<span class="text-neonCyan">[PWA / iOS]</span> Abre esta página en Safari, toca Compartir y selecciona “Añadir a pantalla de inicio”.');
+        printLine('<span class="text-slate-400">La primera visita requiere conexión para instalar la caché offline.</span>');
+      } else if (c === 'version') {
+        printLine('<span class="text-neonGreen">LEONIDA // ROOT SHELL v4.1 PWA</span> — shell local con caché offline.');
+      } else {
+        printLine(`<span class="text-neonPink">[ERR]</span> Comando desconocido: "${escapeHtml(cmd)}". Escribe <span class="text-neonGreen">help</span>.`);
+        playBeep(220, 0.08, 'sawtooth', 0.025);
+      }
+    }
+
+    function runQuickCmd(cmd) { executeCommand(cmd); }
+
+    document.getElementById('terminal-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('terminal-input');
+      executeCommand(inp.value);
+      inp.value = '';
+    });
+
+    /* ---------- Trucos ---------- */
+    function renderCheatCategories() {
+      document.getElementById('cheat-categories').innerHTML = CHEAT_CATEGORIES.map(cat => `
+        <button onclick="setCheatCat('${cat}')"
+          class="px-3 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap border transition ${
+            activeCheatCat === cat ? 'bg-neonCyan/20 border-neonCyan text-neonCyan' : 'bg-bgPanel border-slate-800 text-slate-400'
+          }">${cat}</button>
+      `).join('');
+    }
+    function setCheatCat(cat) { activeCheatCat = cat; renderCheatCategories(); renderCheats(); }
+    document.getElementById('cheat-search').addEventListener('input', e => { cheatSearch = e.target.value.toLowerCase(); renderCheats(); });
+
+    function badgeColor(sym) {
+      if (sym === '△') return 'text-neonGreen border-neonGreen/40';
+      if (sym === '○') return 'text-neonPink border-neonPink/40';
+      if (sym === '✕') return 'text-neonCyan border-neonCyan/40';
+      if (sym === '□') return 'text-purple-400 border-purple-400/40';
+      if (sym === 'R2' || sym === 'R1') return 'text-amber-300 border-amber-400/30';
+      return 'text-slate-200 border-slate-700';
+    }
+
+    function renderCheats() {
+      const grid = document.getElementById('cheats-grid');
+      const filtered = CHEATS.filter(c => {
+        const matchCat = activeCheatCat === 'Todos' || c.cat === activeCheatCat;
+        const matchQ = !cheatSearch || c.name.toLowerCase().includes(cheatSearch) || c.cat.toLowerCase().includes(cheatSearch);
+        return matchCat && matchQ;
+      });
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-slate-500">Sin resultados para esa búsqueda.</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(c => `
+        <div class="rounded-xl border border-slate-800 bg-bgCard p-3 space-y-2.5 flex flex-col justify-between">
+          <div class="space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-xs font-bold text-white">${c.name}</h3>
+              <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-neonCyan shrink-0">${c.cat.split(' ')[0]}</span>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              ${c.combo.map(s => `<span class="ps-btn ${badgeColor(s)}">${s}</span>`).join('')}
+            </div>
+          </div>
+          <button onclick="copyCheat('${c.id}')"
+            class="w-full py-1.5 rounded-lg bg-neonGreen/10 border border-neonGreen/40 text-neonGreen font-mono-tech text-[11px] font-bold active:scale-95 transition">
+            Copiar / Registrar
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function copyCheat(id) {
+      const c = CHEATS.find(x => x.id === id);
+      if (!c) return;
+      const text = `${c.name}: ${c.combo.join(' ')}`;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+      addLog(`Truco registrado: ${c.name}`);
+      showToast('Copiado y registrado en Logs');
+      playBeep(840, 0.05, 'sine', 0.03);
+    }
+
+    /* ---------- Misiones & 100% ---------- */
+    function renderMissionFilters() {
+      document.getElementById('mission-filters').innerHTML = MISSION_CATEGORIES.map(cat => `
+        <button onclick="setMissionCat('${cat}')"
+          class="px-3 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap border transition ${
+            activeMissionCat === cat ? 'bg-neonGreen/20 border-neonGreen text-neonGreen' : 'bg-bgPanel border-slate-800 text-slate-400'
+          }">${cat}</button>
+      `).join('');
+    }
+    function setMissionCat(cat) { activeMissionCat = cat; renderMissionFilters(); renderMissions(); }
+    function toggleAddMissionForm() { document.getElementById('add-mission-form').classList.toggle('hidden'); }
+
+    document.getElementById('add-mission-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('mission-title-input').value.trim();
+      const cat = document.getElementById('mission-cat-input').value;
+      const note = document.getElementById('mission-note-input').value.trim();
+      if (!title) return;
+      state.missions.unshift({ id: 'm_' + Date.now(), title, cat, note, done: false });
+      saveState();
+      addLog(`Nota/Objetivo añadido: ${title}`);
+      e.target.reset();
+      toggleAddMissionForm();
+      renderMissions();
+      updateProgress();
+      showToast('Objetivo añadido');
+    });
+
+    function toggleMission(id) {
+      const m = state.missions.find(x => x.id === id);
+      if (!m) return;
+      m.done = !m.done;
+      saveState();
+      addLog(`${m.done ? 'Completado' : 'Pendiente'}: ${m.title}`);
+      renderMissions();
+      updateProgress();
+      playBeep(m.done ? 900 : 400, 0.045, 'sine', 0.03);
+    }
+
+    function renderMissions() {
+      const filtered = state.missions.filter(m => activeMissionCat === 'Todas' || m.cat === activeMissionCat);
+      document.getElementById('missions-list').innerHTML = filtered.map(m => `
+        <button onclick="toggleMission('${m.id}')"
+          class="w-full text-left rounded-xl border p-3 flex items-start gap-3 transition ${
+            m.done ? 'border-neonGreen/45 bg-neonGreen/5' : 'border-slate-800 bg-bgCard'
+          }">
+          <span class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
+            m.done ? 'bg-neonGreen border-neonGreen text-[#05080f]' : 'border-slate-600 bg-[#05080f]'
+          }">${m.done ? '✓' : ''}</span>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-bold ${m.done ? 'text-neonGreen line-through opacity-85' : 'text-white'}">${escapeHtml(m.title)}</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(m.cat)}${m.note ? ' &bull; ' + escapeHtml(m.note) : ''}</p>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function updateProgress() {
+      const done = state.missions.filter(m => m.done).length;
+      const total = state.missions.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('global-progress-bar').style.width = `${pct}%`;
+      document.getElementById('global-progress-text').textContent = `${pct}%`;
+      document.getElementById('missions-summary').textContent = `${done} de ${total} objetivos completados (${pct}%)`;
+
+      const catBars = document.getElementById('category-progress-bars');
+      catBars.innerHTML = MISSION_CATEGORIES.slice(1).map(cat => {
+        const items = state.missions.filter(m => m.cat === cat);
+        const cDone = items.filter(m => m.done).length;
+        const cPct = items.length ? Math.round((cDone / items.length) * 100) : 0;
+        return `
+          <div class="bg-[#060b14] border border-slate-800 rounded-lg p-2">
+            <div class="flex justify-between text-[9px] font-mono-tech text-slate-300">
+              <span class="truncate">${cat.split(' ')[0]}</span>
+              <span class="text-neonCyan">${cPct}%</span>
+            </div>
+            <div class="h-1.5 bg-slate-900 rounded-full mt-1 overflow-hidden">
+              <div class="h-full bg-neonCyan" style="width:${cPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ---------- Radar SVG ---------- */
+    function renderRadarFilters() {
+      document.getElementById('radar-filters').innerHTML = RADAR_TYPES.map(t => `
+        <button onclick="setRadarType('${t}')"
+          class="px-3 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap border transition ${
+            activeRadarType === t ? 'bg-neonPink/20 border-neonPink text-neonPink' : 'bg-bgPanel border-slate-800 text-slate-400'
+          }">${t}</button>
+      `).join('');
+    }
+    function setRadarType(t) { activeRadarType = t; renderRadarFilters(); renderRadarNodes(); }
+
+    function renderRadarNodes() {
+      const layer = document.getElementById('radar-nodes-layer');
+      const doneCount = state.radarNodes.filter(r => r.done).length;
+      document.getElementById('radar-stats').textContent = `${doneCount}/${state.radarNodes.length}`;
+
+      const filtered = state.radarNodes.filter(r => activeRadarType === 'Todos' || r.type === activeRadarType);
+      layer.innerHTML = filtered.map(r => {
+        const fill = r.done ? '#00ff88' : (r.type === 'Armas ocultas' ? '#ff2e88' : (r.type === 'Vehículos raros' ? '#00d2ff' : '#fbbf24'));
+        return `
+          <g class="cursor-pointer" onclick="selectRadarNode('${r.id}')">
+            <circle cx="${r.x}" cy="${r.y}" r="${selectedRadarId === r.id ? 18 : 13}" fill="${fill}" opacity="0.22"></circle>
+            <circle cx="${r.x}" cy="${r.y}" r="7.5" fill="${fill}" stroke="#05080f" stroke-width="2"></circle>
+          </g>
+        `;
+      }).join('');
+    }
+
+    function selectRadarNode(id) {
+      selectedRadarId = id;
+      renderRadarNodes();
+      const r = state.radarNodes.find(x => x.id === id);
+      if (!r) return;
+      playBeep(700, 0.035, 'sine', 0.025);
+      document.getElementById('radar-inspector').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="font-bold text-white text-xs">${escapeHtml(r.name)}</p>
+            <p class="text-[11px] text-slate-400">${r.region} &bull; ${r.type} &bull; ${escapeHtml(r.desc)}</p>
+          </div>
+          <button onclick="toggleRadarDone('${r.id}')"
+            class="px-3 py-1.5 rounded-lg text-[11px] font-bold border ${
+              r.done ? 'bg-neonGreen text-[#05080f] border-neonGreen' : 'bg-neonGreen/10 text-neonGreen border-neonGreen/40'
+            }">${r.done ? 'COMPLETADO ✓' : 'Marcar Completado'}</button>
+        </div>
+      `;
+    }
+
+    function toggleRadarDone(id) {
+      const r = state.radarNodes.find(x => x.id === id);
+      if (!r) return;
+      r.done = !r.done;
+      saveState();
+      addLog(`Nodo radar ${r.done ? 'vulnerado' : 'pendiente'}: ${r.name}`);
+      selectRadarNode(id);
+      playBeep(r.done ? 920 : 380, 0.05, 'sine', 0.03);
+    }
+
+    /* ---------- Loadouts, Cronómetro & Logs ---------- */
+    function renderLoadouts() {
+      document.getElementById('loadouts-grid').innerHTML = LOADOUTS.map(l => `
+        <div class="rounded-xl border ${l.color} bg-bgCard p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">${l.name}</h3>
+            <span class="text-[10px] px-2 py-0.5 rounded border font-bold ${l.badge}">PS5</span>
+          </div>
+          <p class="text-[11px] text-slate-400">${l.tip}</p>
+          <div class="space-y-1.5">
+            ${l.cheatIds.map(cid => {
+              const c = CHEATS.find(x => x.id === cid);
+              return c ? `<div class="text-[11px] bg-[#060b14] border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-200"><b class="text-neonCyan">${c.name}:</b> ${c.combo.join(' ')}</div>` : '';
+            }).join('')}
+          </div>
+          <button onclick="addLog('Perfil activado: ${l.name}'); showToast('${l.name} registrado');"
+            class="w-full py-1.5 rounded-lg border ${l.badge} text-xs font-bold active:scale-95 transition">
+            Activar / Registrar perfil
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function formatTimer(s) {
+      const h = String(Math.floor(s / 3600)).padStart(2, '0');
+      const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+      const sec = String(s % 60).padStart(2, '0');
+      return `${h}:${m}:${sec}`;
+    }
+    function toggleTimer() {
+      const btn = document.getElementById('btn-timer-toggle');
+      if (timerRunning) {
+        clearInterval(timerInterval); timerRunning = false; btn.textContent = 'REANUDAR';
+      } else {
+        timerRunning = true; btn.textContent = 'PAUSAR';
+        timerInterval = setInterval(() => {
+          timerSeconds++;
+          document.getElementById('timer-display').textContent = formatTimer(timerSeconds);
+        }, 1000);
+      }
+    }
+    function resetTimer() {
+      clearInterval(timerInterval); timerRunning = false; timerSeconds = 0;
+      document.getElementById('timer-display').textContent = '00:00:00';
+      document.getElementById('btn-timer-toggle').textContent = 'INICIAR';
+    }
+
+    function renderLogs() {
+      document.getElementById('logs-count').textContent = `${state.logs.length} eventos registrados`;
+      document.getElementById('logs-list').innerHTML = state.logs.map(l => `
+        <div class="px-3.5 py-2 flex items-start gap-2">
+          <span class="text-neonCyan shrink-0">[${l.time}]</span>
+          <span class="text-slate-200">${escapeHtml(l.message)}</span>
+        </div>
+      `).join('');
+    }
+
+    function exportDataJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'leonida-root-v4-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo JSON descargado');
+    }
+
+    function openResetModal() { const m = document.getElementById('reset-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeResetModal() { const m = document.getElementById('reset-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function confirmResetData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      closeResetModal();
+      renderMissions();
+      renderRadarNodes();
+      renderLogs();
+      updateProgress();
+      showToast('Progreso reiniciado');
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    /* ---------- Inicio ---------- */
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('terminal-clock').textContent = getTimeStr();
+      setInterval(() => { document.getElementById('terminal-clock').textContent = getTimeStr(); }, 1000);
+
+      printLine('<span class="text-neonCyan font-bold">LEONIDA // ROOT SHELL v4.1 PWA</span> <span class="text-neonPink">[OFFLINE]</span>');
+      printLine('<span class="text-slate-400">Inicializando módulos locales: TERMINAL, TRUCOS, 100%, RADAR, LOADOUTS...</span>');
+      printLine('<span class="text-neonGreen">[OK]</span> Sistema listo. Escribe <b class="text-white">help</b> o usa los botones rápidos.<span class="cursor-blink text-neonGreen">_</span>');
+
+      renderCheatCategories();
+      renderCheats();
+      renderMissionFilters();
+      renderMissions();
+      updateProgress();
+      renderRadarFilters();
+      renderRadarNodes();
+      renderLoadouts();
+      renderLogs();
+
+      // Registro PWA: relativo para funcionar tanto en localhost como en GitHub Pages.
+      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .then(() => printLine('<span class="text-neonGreen">[PWA]</span> Service Worker registrado; caché offline habilitada.'))
+          .catch(() => printLine('<span class="text-neonPink">[PWA]</span> No se pudo registrar el Service Worker en este origen.'));
+      }
+    });
+  </script>
+</body>
+</html>
