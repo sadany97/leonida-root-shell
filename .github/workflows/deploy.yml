@@ -26,7 +26,7 @@ jobs:
       - name: Prepare site
         run: |
           mkdir -p public
-          cp -R index.html manifest.json sw.js README.md apple-touch-icon.png icon-192.png icon-512.png maskable-512.png public/
+          cp -R index.html manifest.json sw.js leonida-v42.js supabase-config.js README.md apple-touch-icon.png icon-192.png icon-512.png maskable-512.png public/
           touch public/.nojekyll
       - name: Configure Pages
         uses: actions/configure-pages@v5
