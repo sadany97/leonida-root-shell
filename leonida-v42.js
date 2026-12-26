@@ -5,7 +5,7 @@
   const FAV_KEY = 'leonida_root_shell_favorites_v1';
   const favorites = () => { try { return JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); } catch (_) { return []; } };
   const saveFavorites = (ids) => { localStorage.setItem(FAV_KEY, JSON.stringify(ids)); scheduleCloud(); };
-  const esc = (v) => String(v).replace(/[&<>\"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));
+  const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;');
   function addAccountUI() {
     const nav = document.querySelector('nav .grid');
     if (nav && !document.querySelector('[data-tab=cuenta]')) { const b=document.createElement('button'); b.dataset.tab='cuenta'; b.className='nav-btn'; b.innerHTML='<span class=\"text-lg\">◉</span><span>CUENTA</span>'; b.onclick=()=>window.switchTab('cuenta'); nav.insertBefore(b, nav.lastElementChild); }
