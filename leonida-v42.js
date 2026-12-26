@@ -4,7 +4,7 @@
   let client = null, user = null, cloudTimer = null, game = 'gtav';
   const FAV_KEY = 'leonida_root_shell_favorites_v1';
   const favorites = () => { try { return JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); } catch (_) { return []; } };
-  const saveFavorites = (ids) => localStorage.setItem(FAV_KEY, JSON.stringify(ids));
+  const saveFavorites = (ids) => { localStorage.setItem(FAV_KEY, JSON.stringify(ids)); scheduleCloud(); };
   const esc = (v) => String(v).replace(/[&<>\"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));
   function addAccountUI() {
     const nav = document.querySelector('nav .grid');
